@@ -809,10 +809,10 @@ img,svg,video { display: block; max-width: 100%; }
                 </div>
                 <div>
                     <h3 class="font-extrabold text-base text-slate-900">Verifikasi PIN Owner</h3>
-                    <p class="text-xs text-slate-500 mt-1">Masukkan PIN untuk membuka Mode Owner. Mode Kasir hanya dapat digunakan untuk transaksi penjualan.</p>
+                    <p class="text-xs text-slate-500 mt-1">PIN Owner diverifikasi oleh server Supabase. Mode Kasir hanya dapat digunakan untuk transaksi penjualan.</p>
                 </div>
                 <form onsubmit="unlockOwnerTab(event)" class="space-y-3">
-                    <input type="password" id="owner-tab-pin-input" inputmode="numeric" maxlength="12" required="" placeholder="Masukkan PIN Owner..." class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-bold text-center focus:bg-white focus:ring-2 focus:ring-amber-500 outline-none">
+                    <input type="password" id="owner-tab-pin-input" maxlength="128" required="" placeholder="Masukkan PIN Owner..." class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-bold text-center focus:bg-white focus:ring-2 focus:ring-amber-500 outline-none">
                     <button type="submit" class="w-full py-2.5 px-4 bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs rounded-xl transition">
                         Buka Halaman Owner
                     </button>
@@ -885,21 +885,18 @@ img,svg,video { display: block; max-width: 100%; }
                 <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
                     <div>
                         <h3 class="font-bold text-sm text-slate-900">Keamanan Owner &amp; Nomor WhatsApp Admin</h3>
-                        <p class="text-xs text-slate-500 mt-0.5">Ubah PIN Owner atau nomor WA tujuan perpanjangan member.</p>
+                        <p class="text-xs text-slate-500 mt-0.5">PIN Owner server diatur melalui Supabase Function Secret <code>OWNER_PIN</code>.</p>
                     </div>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
                             <label class="block text-xs font-bold text-slate-600 mb-1">No. WhatsApp Admin</label>
                             <input type="tel" id="owner-tab-admin-wa" placeholder="081219889052" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-mono font-bold outline-none">
                         </div>
-                        <div>
-                            <label class="block text-xs font-bold text-slate-600 mb-1">PIN Owner Baru (Minimal 4 Digit)</label>
-                            <input type="password" id="owner-tab-new-pin" inputmode="numeric" placeholder="Kosongkan jika tidak diganti" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-bold outline-none">
-                        </div>
+                        <div class="flex items-center text-xs text-slate-500">Jangan simpan PIN Owner di browser. Ubah melalui Supabase Dashboard → Edge Functions → Secrets.</div>
                     </div>
                     <div class="flex justify-end">
                         <button type="button" onclick="saveOwnerTabSecurity()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs shadow transition">
-                            Simpan Pengaturan Owner
+                            Simpan Nomor WA Admin
                         </button>
                     </div>
                 </div>
@@ -1152,7 +1149,7 @@ img,svg,video { display: block; max-width: 100%; }
             </div>
             <div class="p-5 overflow-y-auto space-y-3 text-xs">
                 <p class="text-slate-600 leading-relaxed">
-                    Salin kode SQL di bawah ini, buka dashboard proyek <b>Supabase → SQL Editor → New Query</b>, lalu tempel (Paste) dan klik <b>Run</b> untuk membuat tabel produk, transaksi, dan lisensi member terikat perangkat:
+                    Salin kode SQL di bawah ini, buka dashboard proyek <b>Supabase → SQL Editor → New Query</b>, lalu tempel (Paste) dan klik <b>Run</b>. Setelah itu deploy Edge Function <code>licenses</code> dan atur secret server <code>OWNER_PIN</code> (lihat README). Lisensi tidak dapat dibuat atau diklaim sebelum keduanya aktif.
                 </p>
                 <div class="relative">
                     <textarea id="supabase-sql-code" readonly="" rows="16" class="w-full p-3.5 bg-slate-900 text-emerald-300 font-mono text-[11px] rounded-xl border border-slate-700 focus:outline-none leading-relaxed"></textarea>
@@ -1288,7 +1285,7 @@ img,svg,video { display: block; max-width: 100%; }
                     </div>
                     <p class="text-sm font-bold text-slate-900" id="lic-member-name">Agen Grosir Member</p>
                     <p class="text-xs text-slate-600">Berlaku sampai: <b id="lic-expiry-date" class="text-slate-900">-</b> (<span id="lic-days-left">0</span> hari tersisa)</p>
-                    <p class="text-[11px] text-slate-500 font-mono">ID Perangkat Ini: <span id="lic-current-device-id" class="font-bold text-slate-700">-</span></p>
+                    <p class="text-[11px] text-slate-500">Status perangkat: <span id="lic-current-device-id" class="font-bold text-slate-700">-</span></p>
                 </div>
 
                 <form onsubmit="activateLicenseFromInput(event)" class="space-y-2.5 border-b border-slate-200 pb-4">
@@ -1317,9 +1314,9 @@ img,svg,video { display: block; max-width: 100%; }
                     </div>
 
                     <div id="owner-unlock-box" class="space-y-2">
-                        <p class="text-[11px] text-slate-500">Masukkan PIN Owner untuk mengelola lisensi &amp; membuat link member WhatsApp.</p>
+                        <p class="text-[11px] text-slate-500">Masukkan PIN Owner yang disetel di Supabase untuk mengelola lisensi.</p>
                         <div class="flex gap-2">
-                            <input type="password" id="owner-pin-input" inputmode="numeric" placeholder="Masukkan PIN Owner..." class="flex-1 px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs font-bold outline-none">
+                            <input type="password" id="owner-pin-input" maxlength="128" placeholder="Masukkan PIN Owner..." class="flex-1 px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs font-bold outline-none">
                             <button type="button" onclick="unlockOwnerPanel()" class="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs rounded-xl">
                                 Buka Panel
                             </button>
@@ -1344,14 +1341,9 @@ img,svg,video { display: block; max-width: 100%; }
                                     <label class="block text-[10px] font-bold text-slate-500 mb-0.5">No. WhatsApp Admin</label>
                                     <input type="tel" id="owner-admin-wa-input" value="081219889052" placeholder="081219889052" class="w-full px-2.5 py-1.5 bg-slate-50 border border-slate-300 rounded-lg text-xs font-mono font-bold outline-none">
                                 </div>
-                                <div>
-                                    <label class="block text-[10px] font-bold text-slate-500 mb-0.5">Ganti PIN Owner Baru</label>
-                                    <div class="flex gap-1">
-                                        <input type="password" id="owner-new-pin-input" inputmode="numeric" placeholder="PIN baru..." class="w-full px-2.5 py-1.5 bg-slate-50 border border-slate-300 rounded-lg text-xs font-bold outline-none">
-                                        <button type="button" onclick="saveOwnerSecuritySettings()" class="px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-white font-bold text-[11px] rounded-lg shrink-0">Simpan</button>
-                                    </div>
-                                </div>
+                                <div class="text-[10px] text-slate-500">PIN Owner dikelola sebagai Supabase Secret <code>OWNER_PIN</code>.</div>
                             </div>
+                            <button type="button" onclick="saveOwnerSecuritySettings()" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-white font-bold text-[11px] rounded-lg">Simpan Nomor WA Admin</button>
                         </div>
 
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -1467,12 +1459,8 @@ img,svg,video { display: block; max-width: 100%; }
             SYNC_QUEUE: 'grosirpro_sync_queue_v1'
         };
 
-        const OWNER_PIN_STORAGE_KEY = 'grosirpro_owner_pin_v1';
-        const OWNER_MODE_STORAGE_KEY = 'grosirpro_owner_mode_unlocked_v1';
         const ADMIN_WA_STORAGE_KEY = 'grosirpro_admin_wa_v1';
         const DEVICE_ID_STORAGE_KEY = 'grosirpro_device_id_v1';
-        const ISSUED_LICENSES_STORAGE_KEY = 'grosirpro_issued_licenses_v1';
-        const DEFAULT_OWNER_PIN_HASH = '889052';
         const DEFAULT_ADMIN_WHATSAPP = '6281219889052';
 
         // OPSIONAL UNTUK GITHUB PAGES:
@@ -1484,14 +1472,12 @@ img,svg,video { display: block; max-width: 100%; }
         function getOrCreateDeviceId() {
             let devId = localStorage.getItem(DEVICE_ID_STORAGE_KEY);
             if (!devId) {
-                devId = 'DEV-' + Date.now().toString(36).toUpperCase() + '-' + Math.random().toString(36).slice(2, 8).toUpperCase();
+                devId = crypto.randomUUID
+                    ? crypto.randomUUID()
+                    : Array.from(crypto.getRandomValues(new Uint8Array(16)), byte => byte.toString(16).padStart(2, '0')).join('');
                 localStorage.setItem(DEVICE_ID_STORAGE_KEY, devId);
             }
             return devId;
-        }
-
-        function getActiveOwnerPin() {
-            return localStorage.getItem(OWNER_PIN_STORAGE_KEY) || DEFAULT_OWNER_PIN_HASH;
         }
 
         function normalizeWaNumber(raw) {
@@ -1578,8 +1564,39 @@ CREATE POLICY "Akses penuh transaksi per store" ON public.grosir_transactions
     FOR ALL USING (true) WITH CHECK (true);
 
 DROP POLICY IF EXISTS "Akses lisensi member" ON public.grosir_licenses;
-CREATE POLICY "Akses lisensi member" ON public.grosir_licenses
-    FOR ALL USING (true) WITH CHECK (true);`;
+DO $$
+DECLARE policy_name TEXT;
+BEGIN
+    FOR policy_name IN
+        SELECT policyname FROM pg_policies
+        WHERE schemaname = 'public' AND tablename = 'grosir_licenses'
+    LOOP
+        EXECUTE format('DROP POLICY %I ON public.grosir_licenses', policy_name);
+    END LOOP;
+END $$;
+
+REVOKE ALL ON TABLE public.grosir_licenses FROM PUBLIC, anon, authenticated;
+GRANT ALL ON TABLE public.grosir_licenses TO service_role;
+
+CREATE OR REPLACE FUNCTION public.claim_grosir_license(p_license_code TEXT, p_device_id TEXT)
+RETURNS SETOF public.grosir_licenses
+LANGUAGE SQL
+SECURITY DEFINER
+SET search_path = pg_catalog, public
+AS $$
+    UPDATE public.grosir_licenses
+    SET status = 'claimed',
+        claimed_device_id = p_device_id,
+        claimed_at = COALESCE(claimed_at, NOW())
+    WHERE license_code = p_license_code
+      AND status IN ('active', 'claimed')
+      AND expires_at > NOW()
+      AND (claimed_device_id IS NULL OR claimed_device_id = p_device_id)
+    RETURNING *;
+$$;
+
+REVOKE ALL ON FUNCTION public.claim_grosir_license(TEXT, TEXT) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.claim_grosir_license(TEXT, TEXT) TO service_role;`;
 
         const DEFAULT_PRODUCTS = [
             { id: 'p1', sku: 'MIE-001', name: 'Indomie Goreng Original (1 Dus isi 40)', stock: 45, costPrice: 108000, sellPrice: 114500 },
@@ -1600,6 +1617,7 @@ CREATE POLICY "Akses lisensi member" ON public.grosir_licenses
         let transactions = [];
         let stockInLogs = [];
         let currentLicense = null;
+        let ownerApiPin = '';
         let currentStockInPhotoBase64 = '';
         let cart = [];
         let paymentMethod = 'Cash';
@@ -1620,7 +1638,7 @@ CREATE POLICY "Akses lisensi member" ON public.grosir_licenses
             loadLicenseFromStorage();
             applyStoreBranding();
             loadDataFromStorage();
-            isOwnerTabUnlocked = localStorage.getItem(OWNER_MODE_STORAGE_KEY) === 'true';
+            isOwnerTabUnlocked = false;
             updateOwnerTabVisibility();
             updateModeNavigation();
 
@@ -1695,7 +1713,7 @@ CREATE POLICY "Akses lisensi member" ON public.grosir_licenses
 
                 if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
                     const swCode = `
-                        const CACHE_NAME = 'grosirpro-offline-v5';
+                        const CACHE_NAME = 'grosirpro-offline-v6';
                         const CORE_ASSETS = [
                             self.location.href,
                             'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2',
@@ -2475,71 +2493,45 @@ CREATE POLICY "Akses lisensi member" ON public.grosir_licenses
         }
 
         // --- SISTEM LISENSI MEMBER TERIKAT PERANGKAT (ANTI-SEBAR) ---
-        function generateUniqueLicenseCode(days) {
-            const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-            let rand = '';
-            for (let i = 0; i < 6; i++) {
-                rand += chars.charAt(Math.floor(Math.random() * chars.length));
+        async function callLicenseApi(payload) {
+            if (!supabaseClient || !navigator.onLine) {
+                throw new Error('Koneksi Supabase diperlukan untuk memvalidasi lisensi.');
             }
-            return `GRP-${days}D-${rand}`;
-        }
-
-        function getLocalIssuedLicensesMap() {
-            try {
-                return JSON.parse(localStorage.getItem(ISSUED_LICENSES_STORAGE_KEY) || '{}');
-            } catch (_) {
-                return {};
+            const { data, error } = await supabaseClient.functions.invoke('licenses', { body: payload });
+            if (error) {
+                let message = error.message || 'Permintaan lisensi gagal.';
+                if (error.context instanceof Response) {
+                    try {
+                        const details = await error.context.clone().json();
+                        message = details.error || message;
+                    } catch (_) {}
+                }
+                throw new Error(message);
             }
-        }
-
-        function saveLocalIssuedLicensesMap(mapObj) {
-            localStorage.setItem(ISSUED_LICENSES_STORAGE_KEY, JSON.stringify(mapObj));
+            if (!data) throw new Error('Server lisensi tidak memberikan respons.');
+            return data;
         }
 
         async function createAndRegisterMemberLicense({ memberName, storeId, days }) {
-            const code = generateUniqueLicenseCode(days);
-            const expDate = new Date();
-            expDate.setDate(expDate.getDate() + days);
-
-            const record = {
-                id: 'LIC-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6).toUpperCase(),
-                license_code: code,
+            if (!ownerApiPin) throw new Error('PIN Owner belum diverifikasi oleh server.');
+            const result = await callLicenseApi({
+                action: 'create',
+                owner_pin: ownerApiPin,
                 member_name: memberName,
                 store_id: storeId,
-                plan_days: days,
-                expires_at: expDate.toISOString(),
-                status: 'active',
-                claimed_device_id: null,
-                claimed_at: null,
-                created_at: new Date().toISOString()
-            };
-
-            const localMap = getLocalIssuedLicensesMap();
-            localMap[code] = record;
-            saveLocalIssuedLicensesMap(localMap);
-
-            if (supabaseClient && navigator.onLine) {
-                const { error } = await supabaseClient.from('grosir_licenses').insert(record);
-                if (error) {
-                    console.error('Insert grosir_licenses error:', error);
-                    showToast('Peringatan: Gagal menyimpan lisensi ke Supabase (' + error.message + ').', 'warning');
-                }
-            } else {
-                showToast('Supabase belum terhubung: hubungkan Cloud agar penguncian 1 HP berjalan lintas perangkat.', 'warning');
-            }
-
-            return record;
+                days
+            });
+            return result.license;
         }
 
         async function claimLicenseCodeOnDevice(rawInput) {
             let code = String(rawInput || '').trim();
             try {
-                if (code.includes('license=')) {
+                if (code.includes('license=') || code.includes('code=')) {
                     const u = new URL(code);
-                    code = u.searchParams.get('license') || code;
-                } else if (code.includes('code=')) {
-                    const u = new URL(code);
-                    code = u.searchParams.get('code') || code;
+                    const hashParams = new URLSearchParams(u.hash.replace(/^#/, ''));
+                    code = u.searchParams.get('license') || u.searchParams.get('code') ||
+                        hashParams.get('license') || hashParams.get('code') || code;
                 }
             } catch (_) {}
 
@@ -2547,108 +2539,49 @@ CREATE POLICY "Akses lisensi member" ON public.grosir_licenses
             if (!code) return { ok: false, message: 'Kode lisensi kosong.' };
 
             const deviceId = getOrCreateDeviceId();
-            let licRecord = null;
-            let fetchedFromCloud = false;
-
-            if (supabaseClient && navigator.onLine) {
-                const { data, error } = await supabaseClient
-                    .from('grosir_licenses')
-                    .select('*')
-                    .eq('license_code', code)
-                    .maybeSingle();
-
-                if (error) {
-                    return { ok: false, message: 'Gagal memeriksa lisensi di server: ' + error.message };
-                }
-                licRecord = data;
-                fetchedFromCloud = true;
-            }
-
-            if (!licRecord && !fetchedFromCloud) {
-                const localMap = getLocalIssuedLicensesMap();
-                licRecord = localMap[code] || null;
-            }
-
-            if (!licRecord) {
-                return { ok: false, message: 'Kode/link lisensi tidak ditemukan atau tidak valid.' };
-            }
-
-            if (licRecord.status === 'revoked') {
-                return { ok: false, message: 'Lisensi ini telah dicabut oleh Owner.' };
-            }
-
-            if (new Date(licRecord.expires_at).getTime() <= Date.now()) {
-                return { ok: false, message: 'Masa berlaku lisensi ini sudah habis.' };
-            }
-
-            // Kunci hanya untuk 1 perangkat pertama yang mengaktivasi
-            if (licRecord.claimed_device_id && licRecord.claimed_device_id !== deviceId) {
+            try {
+                const result = await callLicenseApi({
+                    action: 'claim',
+                    license_code: code,
+                    device_id: deviceId
+                });
+                const licRecord = result.license;
                 return {
-                    ok: false,
-                    message: 'Link/kode ini sudah diklaim di perangkat lain dan tidak dapat disebarluaskan.'
+                    ok: true,
+                    license: {
+                        memberName: licRecord.member_name,
+                        storeId: licRecord.store_id,
+                        planDays: licRecord.plan_days,
+                        expiresAt: licRecord.expires_at,
+                        licenseCode: licRecord.license_code,
+                        claimedDeviceId: licRecord.claimed_device_id,
+                        isTrial: false,
+                        isMemberDevice: true
+                    }
                 };
+            } catch (error) {
+                return { ok: false, message: error.message || 'Gagal memvalidasi lisensi di server.' };
             }
-
-            const claimedAt = licRecord.claimed_at || new Date().toISOString();
-            const updatedRecord = {
-                ...licRecord,
-                status: 'claimed',
-                claimed_device_id: deviceId,
-                claimed_at: claimedAt
-            };
-
-            if (supabaseClient && navigator.onLine) {
-                const { error: updErr } = await supabaseClient
-                    .from('grosir_licenses')
-                    .update({
-                        status: 'claimed',
-                        claimed_device_id: deviceId,
-                        claimed_at: claimedAt
-                    })
-                    .eq('license_code', code);
-
-                if (updErr) {
-                    return { ok: false, message: 'Gagal mengunci lisensi ke perangkat: ' + updErr.message };
-                }
-            }
-
-            const localMap = getLocalIssuedLicensesMap();
-            localMap[code] = updatedRecord;
-            saveLocalIssuedLicensesMap(localMap);
-
-            return {
-                ok: true,
-                license: {
-                    memberName: updatedRecord.member_name,
-                    storeId: updatedRecord.store_id,
-                    planDays: updatedRecord.plan_days,
-                    expiresAt: updatedRecord.expires_at,
-                    licenseCode: updatedRecord.license_code,
-                    claimedDeviceId: deviceId,
-                    isTrial: false,
-                    isMemberDevice: true
-                }
-            };
         }
 
         async function verifyActiveMemberLicenseWithCloud() {
-            if (!currentLicense || !currentLicense.licenseCode || !supabaseClient || !navigator.onLine) return;
+            if (!currentLicense || !currentLicense.licenseCode) return true;
             try {
-                const { data, error } = await supabaseClient
-                    .from('grosir_licenses')
-                    .select('*')
-                    .eq('license_code', currentLicense.licenseCode)
-                    .maybeSingle();
-
-                if (error || !data) return;
-                const myDevId = getOrCreateDeviceId();
-
-                if (data.status === 'revoked' || (data.claimed_device_id && data.claimed_device_id !== myDevId)) {
-                    currentLicense.expiresAt = new Date(0).toISOString();
-                    localStorage.setItem(STORAGE_KEYS.LICENSE, JSON.stringify(currentLicense));
-                    showToast('Akses lisensi perangkat ini telah di-reset atau dicabut oleh Owner.', 'error');
-                }
-            } catch (_) {}
+                const result = await callLicenseApi({
+                    action: 'verify',
+                    license_code: currentLicense.licenseCode,
+                    device_id: getOrCreateDeviceId()
+                });
+                if (!result.valid) throw new Error('Lisensi tidak aktif atau perangkat telah di-reset.');
+                currentLicense.expiresAt = result.license.expires_at;
+                localStorage.setItem(STORAGE_KEYS.LICENSE, JSON.stringify(currentLicense));
+                return true;
+            } catch (error) {
+                currentLicense.expiresAt = new Date(0).toISOString();
+                localStorage.setItem(STORAGE_KEYS.LICENSE, JSON.stringify(currentLicense));
+                showToast(error.message || 'Tidak dapat memverifikasi lisensi di server.', 'error');
+                return false;
+            }
         }
 
         function getCleanCurrentAppUrl() {
@@ -2797,7 +2730,7 @@ CREATE POLICY "Akses lisensi member" ON public.grosir_licenses
             document.getElementById('lic-expiry-date').textContent = status.expiresDateStr || '-';
             document.getElementById('lic-days-left').textContent = status.daysLeft;
             const devEl = document.getElementById('lic-current-device-id');
-            if (devEl) devEl.textContent = getOrCreateDeviceId();
+            if (devEl) devEl.textContent = 'Terikat di perangkat ini';
 
             const activeWa = getActiveAdminWhatsApp();
             const displayWa = activeWa.startsWith('62') ? ('0' + activeWa.slice(2)) : activeWa;
@@ -2873,21 +2806,11 @@ CREATE POLICY "Akses lisensi member" ON public.grosir_licenses
 
         function saveOwnerSecuritySettings() {
             const waInput = document.getElementById('owner-admin-wa-input');
-            const pinInput = document.getElementById('owner-new-pin-input');
             if (waInput && waInput.value.trim()) {
                 localStorage.setItem(ADMIN_WA_STORAGE_KEY, normalizeWaNumber(waInput.value.trim()));
             }
-            if (pinInput && pinInput.value.trim()) {
-                const newPin = pinInput.value.trim();
-                if (newPin.length < 4) {
-                    showToast('PIN Owner minimal 4 digit angka!', 'warning');
-                    return;
-                }
-                localStorage.setItem(OWNER_PIN_STORAGE_KEY, newPin);
-                pinInput.value = '';
-            }
             syncOwnerSecurityInputs();
-            showToast('Pengaturan Admin WA & PIN Owner berhasil disimpan!');
+            showToast('Nomor WhatsApp Admin berhasil disimpan.');
         }
 
         function syncOwnerSecurityInputs() {
@@ -2899,28 +2822,29 @@ CREATE POLICY "Akses lisensi member" ON public.grosir_licenses
             if (tabWa) tabWa.value = displayWa;
         }
 
-        function unlockOwnerTab(e) {
+        async function unlockOwnerTab(e) {
             if (e) e.preventDefault();
             const pinInput = document.getElementById('owner-tab-pin-input');
             const pin = (pinInput?.value || '').trim();
-            if (pin === getActiveOwnerPin()) {
+            try {
+                await callLicenseApi({ action: 'list', owner_pin: pin });
+                ownerApiPin = pin;
                 isOwnerTabUnlocked = true;
-                localStorage.setItem(OWNER_MODE_STORAGE_KEY, 'true');
                 if (pinInput) pinInput.value = '';
                 updateOwnerTabVisibility();
                 updateModeNavigation();
                 renderOwnerDashboard();
                 refreshIssuedLicensesList();
                 showToast('Halaman Owner terbuka!');
-            } else {
-                showToast('PIN Owner salah!', 'error');
+            } catch (error) {
+                showToast(error.message || 'PIN Owner server salah atau Supabase belum tersedia.', 'error');
             }
         }
 
         function lockOwnerTab() {
             if (!window.confirm('Kunci Mode Owner dan kembali ke Mode Kasir?')) return;
             isOwnerTabUnlocked = false;
-            localStorage.removeItem(OWNER_MODE_STORAGE_KEY);
+            ownerApiPin = '';
             updateOwnerTabVisibility();
             updateModeNavigation();
             switchTab('pos');
@@ -2956,48 +2880,30 @@ CREATE POLICY "Akses lisensi member" ON public.grosir_licenses
 
         function saveOwnerTabSecurity() {
             const waInput = document.getElementById('owner-tab-admin-wa');
-            const pinInput = document.getElementById('owner-tab-new-pin');
             if (waInput && waInput.value.trim()) {
                 localStorage.setItem(ADMIN_WA_STORAGE_KEY, normalizeWaNumber(waInput.value.trim()));
             }
-            if (pinInput && pinInput.value.trim()) {
-                const newPin = pinInput.value.trim();
-                if (newPin.length < 4) {
-                    showToast('PIN Owner minimal 4 digit angka!', 'warning');
-                    return;
-                }
-                localStorage.setItem(OWNER_PIN_STORAGE_KEY, newPin);
-                pinInput.value = '';
-            }
             syncOwnerSecurityInputs();
-            showToast('Pengaturan Owner berhasil disimpan!');
+            showToast('Nomor WhatsApp Admin berhasil disimpan.');
         }
 
         async function refreshIssuedLicensesList() {
             const tbody = document.getElementById('owner-licenses-table-body');
             if (!tbody) return;
-
-            let list = Object.values(getLocalIssuedLicensesMap());
-
-            if (supabaseClient && navigator.onLine) {
-                try {
-                    const { data, error } = await supabaseClient
-                        .from('grosir_licenses')
-                        .select('*')
-                        .order('created_at', { ascending: false })
-                        .limit(100);
-
-                    if (!error && Array.isArray(data)) {
-                        list = data;
-                        const merged = {};
-                        data.forEach(item => { merged[item.license_code] = item; });
-                        saveLocalIssuedLicensesMap(merged);
-                    }
-                } catch (err) {
-                    console.warn('Fetch licenses warning:', err);
-                }
+            if (!ownerApiPin) {
+                tbody.innerHTML = `<tr><td colspan="5" class="py-6 text-center text-rose-600">Buka Mode Owner dan verifikasi PIN server terlebih dahulu.</td></tr>`;
+                return;
             }
 
+            let list;
+            try {
+                const result = await callLicenseApi({ action: 'list', owner_pin: ownerApiPin });
+                list = result.licenses || [];
+            } catch (error) {
+                tbody.innerHTML = `<tr><td colspan="5" class="py-6 text-center text-rose-600"></td></tr>`;
+                tbody.querySelector('td').textContent = error.message || 'Gagal memuat lisensi dari server.';
+                return;
+            }
             issuedLicensesCache = list;
 
             if (list.length === 0) {
@@ -3011,17 +2917,17 @@ CREATE POLICY "Akses lisensi member" ON public.grosir_licenses
                 if (item.status === 'revoked') {
                     statusBadge = `<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 font-bold">Dicabut</span>`;
                 } else if (item.claimed_device_id) {
-                    statusBadge = `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold">Terkunci HP</span><div class="text-[10px] font-mono text-slate-500 mt-0.5">${item.claimed_device_id}</div>`;
+                    statusBadge = `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold">Terkunci HP</span>`;
                 } else {
                     statusBadge = `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold">Siap Diklaim</span>`;
                 }
 
                 return `
                     <tr class="hover:bg-slate-50/80">
-                        <td class="py-3 px-4 font-mono font-bold text-purple-800">${item.license_code}</td>
+                        <td class="py-3 px-4 font-mono font-bold text-purple-800">${escapeHtml(item.license_code)}</td>
                         <td class="py-3 px-4">
-                            <div class="font-bold text-slate-800">${item.member_name}</div>
-                            <div class="text-[10px] font-mono text-slate-500">Store ID: ${item.store_id}</div>
+                            <div class="font-bold text-slate-800">${escapeHtml(item.member_name)}</div>
+                            <div class="text-[10px] font-mono text-slate-500">Store ID: ${escapeHtml(item.store_id)}</div>
                         </td>
                         <td class="py-3 px-4 text-slate-700 font-semibold">${expStr} (${item.plan_days} hr)</td>
                         <td class="py-3 px-4">${statusBadge}</td>
@@ -3040,27 +2946,23 @@ CREATE POLICY "Akses lisensi member" ON public.grosir_licenses
             }).join('');
         }
 
+        function escapeHtml(value) {
+            return String(value ?? '').replace(/[&<>"']/g, char => ({
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#39;'
+            })[char]);
+        }
+
         async function resetLicenseDeviceLock(code) {
             if (!confirm(`Reset penguncian perangkat untuk kode ${code}? Member akan bisa mengaktivasi ulang di HP baru.`)) return;
-
-            const localMap = getLocalIssuedLicensesMap();
-            if (localMap[code]) {
-                localMap[code].status = 'active';
-                localMap[code].claimed_device_id = null;
-                localMap[code].claimed_at = null;
-                saveLocalIssuedLicensesMap(localMap);
-            }
-
-            if (supabaseClient && navigator.onLine) {
-                const { error } = await supabaseClient
-                    .from('grosir_licenses')
-                    .update({ status: 'active', claimed_device_id: null, claimed_at: null })
-                    .eq('license_code', code);
-
-                if (error) {
-                    showToast('Gagal reset di Supabase: ' + error.message, 'error');
-                    return;
-                }
+            try {
+                await callLicenseApi({ action: 'reset', owner_pin: ownerApiPin, license_code: code });
+            } catch (error) {
+                showToast(error.message || 'Gagal reset lisensi di server.', 'error');
+                return;
             }
 
             await refreshIssuedLicensesList();
@@ -3069,23 +2971,11 @@ CREATE POLICY "Akses lisensi member" ON public.grosir_licenses
 
         async function revokeMemberLicense(code) {
             if (!confirm(`Cabut dan blokir permanen lisensi ${code}?`)) return;
-
-            const localMap = getLocalIssuedLicensesMap();
-            if (localMap[code]) {
-                localMap[code].status = 'revoked';
-                saveLocalIssuedLicensesMap(localMap);
-            }
-
-            if (supabaseClient && navigator.onLine) {
-                const { error } = await supabaseClient
-                    .from('grosir_licenses')
-                    .update({ status: 'revoked' })
-                    .eq('license_code', code);
-
-                if (error) {
-                    showToast('Gagal mencabut di Supabase: ' + error.message, 'error');
-                    return;
-                }
+            try {
+                await callLicenseApi({ action: 'revoke', owner_pin: ownerApiPin, license_code: code });
+            } catch (error) {
+                showToast(error.message || 'Gagal mencabut lisensi di server.', 'error');
+                return;
             }
 
             await refreshIssuedLicensesList();
@@ -3121,9 +3011,11 @@ CREATE POLICY "Akses lisensi member" ON public.grosir_licenses
             if (lowEl) lowEl.textContent = `${lowStockItems} Item`;
         }
 
-        function unlockOwnerPanel() {
+        async function unlockOwnerPanel() {
             const pin = document.getElementById('owner-pin-input').value.trim();
-            if (pin === getActiveOwnerPin()) {
+            try {
+                await callLicenseApi({ action: 'list', owner_pin: pin });
+                ownerApiPin = pin;
                 document.getElementById('owner-pin-input').value = '';
                 document.getElementById('owner-unlock-box').classList.add('hidden');
                 document.getElementById('owner-generator-box').classList.remove('hidden');
@@ -3155,8 +3047,8 @@ CREATE POLICY "Akses lisensi member" ON public.grosir_licenses
                 }
 
                 showToast('Panel Penjual berhasil dibuka!');
-            } else {
-                showToast('PIN Owner salah!', 'error');
+            } catch (error) {
+                showToast(error.message || 'PIN Owner server salah atau Supabase belum tersedia.', 'error');
             }
         }
 
@@ -3194,7 +3086,7 @@ CREATE POLICY "Akses lisensi member" ON public.grosir_licenses
 
             try {
                 const created = await createAndRegisterMemberLicense({ memberName, storeId, days });
-                const magicLink = `${baseUrl}?mode=member&license=${encodeURIComponent(created.license_code)}&install=1`;
+                const magicLink = `${baseUrl}#mode=member&license=${encodeURIComponent(created.license_code)}&install=1`;
 
                 document.getElementById('generated-link-url').value = magicLink;
                 const badgeEl = document.getElementById('generated-code-badge');
@@ -3226,6 +3118,8 @@ CREATE POLICY "Akses lisensi member" ON public.grosir_licenses
                 } else {
                     showToast(`Kode ${created.license_code} terdaftar! Salin dan kirim link ke WhatsApp pembeli.`);
                 }
+            } catch (error) {
+                showToast(error.message || 'Gagal membuat lisensi di server.', 'error');
             } finally {
                 btn.disabled = false;
                 btn.innerHTML = origHtml;

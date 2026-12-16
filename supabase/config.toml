@@ -1,0 +1,2 @@
+[functions.licenses]
+verify_jwt = false
