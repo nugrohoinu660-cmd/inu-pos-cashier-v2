@@ -1665,12 +1665,17 @@ CREATE POLICY "Akses lisensi member" ON public.grosir_licenses
                 const cleanStartUrl = window.location.protocol.startsWith('http')
                     ? (window.location.origin + window.location.pathname)
                     : './';
+                const launchParams = new URLSearchParams(window.location.search);
+                const appStartUrl = new URL(cleanStartUrl, window.location.href);
+                if (launchParams.has('license') || launchParams.has('code') || launchParams.get('mode') === 'member') {
+                    appStartUrl.searchParams.set('mode', 'member');
+                }
 
                 const manifestObj = {
                     name: 'GrosirPro POS - Kasir & Stok Grosir',
                     short_name: 'GrosirPro POS',
                     description: 'Aplikasi Kasir Agen Grosir, Stok Dus, Margin Harian & Cetak Struk Bluetooth',
-                    start_url: cleanStartUrl,
+                    start_url: appStartUrl.toString(),
                     scope: cleanStartUrl,
                     display: 'standalone',
                     background_color: '#f8fafc',
@@ -1690,7 +1695,7 @@ CREATE POLICY "Akses lisensi member" ON public.grosir_licenses
 
                 if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
                     const swCode = `
-                        const CACHE_NAME = 'grosirpro-offline-v4';
+                        const CACHE_NAME = 'grosirpro-offline-v5';
                         const CORE_ASSETS = [
                             self.location.href,
                             'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2',
@@ -2667,10 +2672,9 @@ CREATE POLICY "Akses lisensi member" ON public.grosir_licenses
                 }
 
                 if (licParam) {
-                    const cleanUrl = getCleanCurrentAppUrl() || window.location.pathname;
-                    if (cleanUrl) {
-                        window.history.replaceState({}, document.title, cleanUrl);
-                    }
+                    const memberAppUrl = new URL(getCleanCurrentAppUrl() || window.location.pathname, window.location.href);
+                    memberAppUrl.searchParams.set('mode', 'member');
+                    window.history.replaceState({}, document.title, memberAppUrl.pathname + memberAppUrl.search);
 
                     const res = await claimLicenseCodeOnDevice(licParam);
                     if (res.ok) {
@@ -2723,8 +2727,7 @@ CREATE POLICY "Akses lisensi member" ON public.grosir_licenses
 
         function isMemberClientMode() {
             if (document.documentElement.dataset.appRole === 'member') return true;
-            if (!currentLicense) return false;
-            return Boolean(currentLicense.isMemberDevice || currentLicense.isTrial === false);
+            return new URLSearchParams(window.location.search).get('mode') === 'member';
         }
 
         function applyRoleVisibility() {
@@ -3191,7 +3194,7 @@ CREATE POLICY "Akses lisensi member" ON public.grosir_licenses
 
             try {
                 const created = await createAndRegisterMemberLicense({ memberName, storeId, days });
-                const magicLink = `${baseUrl}?license=${encodeURIComponent(created.license_code)}&install=1`;
+                const magicLink = `${baseUrl}?mode=member&license=${encodeURIComponent(created.license_code)}&install=1`;
 
                 document.getElementById('generated-link-url').value = magicLink;
                 const badgeEl = document.getElementById('generated-code-badge');
