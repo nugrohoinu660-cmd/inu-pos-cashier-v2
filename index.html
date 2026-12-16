@@ -400,12 +400,12 @@ img,svg,video { display: block; max-width: 100%; }
                         <i class="fa-solid fa-cash-register"></i>
                         <span>Kasir (POS)</span>
                     </button>
-                    <button onclick="switchTab('inventory')" id="tab-btn-inventory" class="tab-btn flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all text-slate-300 hover:text-white">
+                    <button onclick="switchTab('inventory')" id="tab-btn-inventory" class="tab-btn flex-1 sm:flex-none items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all text-slate-300 hover:text-white" style="display:none">
                         <i class="fa-solid fa-warehouse"></i>
                         <span>Data Stok</span>
                         <span id="low-stock-badge" class="bg-rose-500 text-white text-[10px] px-1.5 py-0.5 rounded-full font-bold">2</span>
                     </button>
-                    <button onclick="switchTab('reports')" id="tab-btn-reports" class="tab-btn flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all text-slate-300 hover:text-white">
+                    <button onclick="switchTab('reports')" id="tab-btn-reports" class="tab-btn flex-1 sm:flex-none items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all text-slate-300 hover:text-white" style="display:none">
                         <i class="fa-solid fa-chart-line"></i>
                         <span>Laporan &amp; Margin</span>
                     </button>
@@ -787,7 +787,7 @@ img,svg,video { display: block; max-width: 100%; }
                         <i class="fa-solid fa-user-shield text-amber-500"></i>
                         Halaman Owner &amp; Kontrol Bisnis
                     </h2>
-                    <p class="text-xs text-slate-500 mt-0.5">Ringkasan performa usaha, kontrol lisensi member terikat perangkat, dan pengaturan cabang/cloud.</p>
+                    <p class="text-xs text-slate-500 mt-0.5">Masuk Mode Owner untuk mengelola produk dan harga, melihat laporan transaksi, serta mengatur toko.</p>
                 </div>
                 <div id="owner-tab-actions" class="hidden flex flex-wrap items-center gap-2">
                     <button type="button" onclick="openCloudSettingsModal()" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs flex items-center gap-1.5 transition">
@@ -809,10 +809,10 @@ img,svg,video { display: block; max-width: 100%; }
                 </div>
                 <div>
                     <h3 class="font-extrabold text-base text-slate-900">Verifikasi PIN Owner</h3>
-                    <p class="text-xs text-slate-500 mt-1">Masukkan PIN Owner untuk melihat ringkasan margin keseluruhan, kelola lisensi member, dan pengaturan toko.</p>
+                    <p class="text-xs text-slate-500 mt-1">Masukkan PIN untuk membuka Mode Owner. Mode Kasir hanya dapat digunakan untuk transaksi penjualan.</p>
                 </div>
                 <form onsubmit="unlockOwnerTab(event)" class="space-y-3">
-                    <input type="password" id="owner-tab-pin-input" inputmode="numeric" required="" placeholder="Masukkan PIN Owner..." class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-bold text-center focus:bg-white focus:ring-2 focus:ring-amber-500 outline-none">
+                    <input type="password" id="owner-tab-pin-input" inputmode="numeric" maxlength="12" required="" placeholder="Masukkan PIN Owner..." class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-bold text-center focus:bg-white focus:ring-2 focus:ring-amber-500 outline-none">
                     <button type="submit" class="w-full py-2.5 px-4 bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs rounded-xl transition">
                         Buka Halaman Owner
                     </button>
@@ -2900,6 +2900,7 @@ CREATE POLICY "Akses lisensi member" ON public.grosir_licenses
                 isOwnerTabUnlocked = true;
                 if (pinInput) pinInput.value = '';
                 updateOwnerTabVisibility();
+                updateModeNavigation();
                 renderOwnerDashboard();
                 refreshIssuedLicensesList();
                 showToast('Halaman Owner terbuka!');
@@ -2911,7 +2912,18 @@ CREATE POLICY "Akses lisensi member" ON public.grosir_licenses
         function lockOwnerTab() {
             isOwnerTabUnlocked = false;
             updateOwnerTabVisibility();
+            updateModeNavigation();
+            switchTab('pos');
             showToast('Halaman Owner dikunci kembali.');
+        }
+
+        function updateModeNavigation() {
+            ['inventory', 'reports'].forEach(tabName => {
+                const button = document.getElementById(`tab-btn-${tabName}`);
+                if (button) button.style.display = isOwnerTabUnlocked ? 'flex' : 'none';
+            });
+            const ownerLabel = document.querySelector('#tab-btn-owner span');
+            if (ownerLabel) ownerLabel.textContent = isOwnerTabUnlocked ? 'Mode Owner' : 'Owner';
         }
 
         function updateOwnerTabVisibility() {
@@ -3265,6 +3277,13 @@ CREATE POLICY "Akses lisensi member" ON public.grosir_licenses
 
         // --- NAVIGASI TAB ---
         function switchTab(tabName) {
+            const allowedTabs = ['pos', 'inventory', 'reports', 'owner'];
+            if (!allowedTabs.includes(tabName)) return;
+            if (!isOwnerTabUnlocked && ['inventory', 'reports'].includes(tabName)) {
+                showToast('Buka Mode Owner dengan PIN untuk mengakses stok dan laporan.', 'warning');
+                tabName = 'owner';
+            }
+
             ['pos', 'inventory', 'reports', 'owner'].forEach(t => {
                 document.getElementById(`view-${t}`).classList.add('hidden');
                 const btn = document.getElementById(`tab-btn-${t}`);
