@@ -1468,7 +1468,7 @@ img,svg,video { display: block; max-width: 100%; }
         };
 
         const OWNER_PIN_STORAGE_KEY = 'grosirpro_owner_pin_v1';
-        const OWNER_MODE_SESSION_KEY = 'grosirpro_owner_mode_session_v1';
+        const OWNER_MODE_STORAGE_KEY = 'grosirpro_owner_mode_unlocked_v1';
         const ADMIN_WA_STORAGE_KEY = 'grosirpro_admin_wa_v1';
         const DEVICE_ID_STORAGE_KEY = 'grosirpro_device_id_v1';
         const ISSUED_LICENSES_STORAGE_KEY = 'grosirpro_issued_licenses_v1';
@@ -1620,7 +1620,7 @@ CREATE POLICY "Akses lisensi member" ON public.grosir_licenses
             loadLicenseFromStorage();
             applyStoreBranding();
             loadDataFromStorage();
-            isOwnerTabUnlocked = sessionStorage.getItem(OWNER_MODE_SESSION_KEY) === 'true';
+            isOwnerTabUnlocked = localStorage.getItem(OWNER_MODE_STORAGE_KEY) === 'true';
             updateOwnerTabVisibility();
             updateModeNavigation();
 
@@ -1690,7 +1690,7 @@ CREATE POLICY "Akses lisensi member" ON public.grosir_licenses
 
                 if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
                     const swCode = `
-                        const CACHE_NAME = 'grosirpro-offline-v3';
+                        const CACHE_NAME = 'grosirpro-offline-v4';
                         const CORE_ASSETS = [
                             self.location.href,
                             'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2',
@@ -2902,7 +2902,7 @@ CREATE POLICY "Akses lisensi member" ON public.grosir_licenses
             const pin = (pinInput?.value || '').trim();
             if (pin === getActiveOwnerPin()) {
                 isOwnerTabUnlocked = true;
-                sessionStorage.setItem(OWNER_MODE_SESSION_KEY, 'true');
+                localStorage.setItem(OWNER_MODE_STORAGE_KEY, 'true');
                 if (pinInput) pinInput.value = '';
                 updateOwnerTabVisibility();
                 updateModeNavigation();
@@ -2915,8 +2915,9 @@ CREATE POLICY "Akses lisensi member" ON public.grosir_licenses
         }
 
         function lockOwnerTab() {
+            if (!window.confirm('Kunci Mode Owner dan kembali ke Mode Kasir?')) return;
             isOwnerTabUnlocked = false;
-            sessionStorage.removeItem(OWNER_MODE_SESSION_KEY);
+            localStorage.removeItem(OWNER_MODE_STORAGE_KEY);
             updateOwnerTabVisibility();
             updateModeNavigation();
             switchTab('pos');
